@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - "**"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -89,10 +88,6 @@ jobs:
 
           An interactive Linux server provisioning and hardening
           toolkit written entirely in Bash.
-
-          > [!WARNING]
-          > This is an automated development release.
-          > Do not use unfinished versions on production servers.
 
           ## Requirements
 
@@ -185,5 +180,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "basic-setup ${VERSION}" \
             --notes-file "${RUNNER_TEMP}/release-notes.md" \
-            --prerelease \
-            --latest=false
+            --latest

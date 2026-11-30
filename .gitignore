@@ -1,0 +1,39 @@
+# Runtime files
+*.log
+*.pid
+*.lock
+*.tmp
+
+# Build and Distribution
+/build/
+/dist/
+/coverage/
+/artifacts/
+
+# Local configuration
+/config/local.conf
+/config/*.local.conf
+.env
+.env.*
+!.env.example
+
+# Test artifacts
+/tests/tmp/
+/tests/results/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating System files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local backups
+*.bak
+*.backup
+*.orig

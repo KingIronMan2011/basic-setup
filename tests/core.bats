@@ -6,8 +6,16 @@ setup() {
             pwd -P
     )"
 
+    TEST_TMPDIR="$(mktemp -d)" || return 1
+
     source "${APP_ROOT}/lib/constants.sh"
     source "${APP_ROOT}/lib/core.sh"
+}
+
+teardown() {
+    if [[ -n "${TEST_TMPDIR:-}" && -d "$TEST_TMPDIR" ]]; then
+        rm -rf -- "$TEST_TMPDIR"
+    fi
 }
 
 @test "application constants are available" {
@@ -24,15 +32,6 @@ setup() {
 
     [ "$status" -eq 0 ]
     [ "$output" = "$expected_version" ]
-}
-
-@test "missing version file returns an error" {
-    APP_ROOT="$BATS_TEST_TMPDIR"
-
-    run get_version
-
-    [ "$status" -eq 1 ]
-    [ "$output" = "unknown" ]
 }
 
 @test "command_exists detects available commands" {
@@ -111,8 +110,17 @@ setup() {
     [ "$APP_NAME" = "basic-setup" ]
 }
 
+@test "missing version file returns an error" {
+    APP_ROOT="$TEST_TMPDIR"
+
+    run get_version
+
+    [ "$status" -eq 1 ]
+    [ "$output" = "unknown" ]
+}
+
 @test "version file without trailing newline is supported" {
-    APP_ROOT="$BATS_TEST_TMPDIR"
+    APP_ROOT="$TEST_TMPDIR"
 
     printf '0.1.0-dev' > "${APP_ROOT}/VERSION"
 
@@ -123,7 +131,7 @@ setup() {
 }
 
 @test "empty version file returns an error" {
-    APP_ROOT="$BATS_TEST_TMPDIR"
+    APP_ROOT="$TEST_TMPDIR"
 
     touch "${APP_ROOT}/VERSION"
 

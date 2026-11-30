@@ -1,0 +1,189 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Generate release metadata
+        shell: bash
+        run: |
+          VERSION="${GITHUB_SHA:0:12}"
+          TAG="sha-${GITHUB_SHA}"
+          NAME="basic-setup-${VERSION}"
+
+          {
+            echo "VERSION=${VERSION}"
+            echo "TAG=${TAG}"
+            echo "NAME=${NAME}"
+            echo "ARCHIVE=${NAME}.tar.gz"
+          } >> "$GITHUB_ENV"
+
+      - name: Check for existing release
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release already exists."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare release files
+        if: steps.existing.outputs.exists == 'false'
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/release/${NAME}"
+
+          git archive HEAD |
+            tar -x -C "${RUNNER_TEMP}/release/${NAME}"
+
+          printf '%s\n' "$VERSION" \
+            > "${RUNNER_TEMP}/release/${NAME}/VERSION"
+
+          chmod +x \
+            "${RUNNER_TEMP}/release/${NAME}/basic-setup.sh"
+
+      - name: Create release archive
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          tar -czf "${RUNNER_TEMP}/${ARCHIVE}" \
+            -C "${RUNNER_TEMP}/release" \
+            "$NAME"
+
+      - name: Generate checksum
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          cd "$RUNNER_TEMP"
+
+          sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
+
+      - name: Generate release notes
+        if: steps.existing.outputs.exists == 'false'
+        shell: bash
+        run: |
+          cat > "${RUNNER_TEMP}/release-notes.md" << 'EOF'
+          ## basic-setup
+
+          An interactive Linux server provisioning and hardening
+          toolkit written entirely in Bash.
+
+          > [!WARNING]
+          > This is an automated development release.
+          > Do not use unfinished versions on production servers.
+
+          ## Requirements
+
+          - Linux (Debian or Ubuntu recommended)
+          - Bash 4.4 or newer
+          - curl
+          - tar
+          - Root or sudo privileges for provisioning operations
+
+          ## Installation
+
+          Download the release archive:
+
+          ```bash
+          curl -fLO "__DOWNLOAD_URL__/__ARCHIVE__"
+          ```
+
+          Optionally, download and verify the checksum:
+
+          ```bash
+          curl -fLO "__DOWNLOAD_URL__/__ARCHIVE__.sha256"
+          sha256sum -c __ARCHIVE__.sha256
+          ```
+
+          Extract the archive:
+
+          ```bash
+          tar -xzf __ARCHIVE__
+          cd __NAME__
+          ```
+
+          ## Execution
+
+          Display available commands:
+
+          ```bash
+          bash basic-setup.sh --help
+          ```
+
+          Display the installed version:
+
+          ```bash
+          bash basic-setup.sh --version
+          ```
+
+          Open the application:
+
+          ```bash
+          bash basic-setup.sh
+          ```
+
+          Once provisioning functionality is implemented,
+          privileged setup operations can be started using:
+
+          ```bash
+          sudo bash basic-setup.sh setup
+          ```
+
+          ## Release information
+
+          - **Version:** `__VERSION__`
+          - **Commit:** `__SHA__`
+
+          This release was automatically generated from the
+          corresponding Git commit.
+
+          ## License
+
+          MIT License.
+          EOF
+
+          DOWNLOAD_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+
+          sed -i \
+            -e "s|__DOWNLOAD_URL__|${DOWNLOAD_URL}|g" \
+            -e "s|__ARCHIVE__|${ARCHIVE}|g" \
+            -e "s|__NAME__|${NAME}|g" \
+            -e "s|__VERSION__|${VERSION}|g" \
+            -e "s|__SHA__|${GITHUB_SHA}|g" \
+            "${RUNNER_TEMP}/release-notes.md"
+
+      - name: Publish GitHub release
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" \
+            "${RUNNER_TEMP}/${ARCHIVE}" \
+            "${RUNNER_TEMP}/${ARCHIVE}.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "basic-setup ${VERSION}" \
+            --notes-file "${RUNNER_TEMP}/release-notes.md" \
+            --prerelease \
+            --latest=false

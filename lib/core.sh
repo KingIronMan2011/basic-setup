@@ -29,7 +29,7 @@ get_version() {
     printf '%s\n' "$version"
 }
 
-# Check wether a command is available.
+# Check whether a command is available.
 command_exists() {
     local command="${1:-}"
 
@@ -38,7 +38,7 @@ command_exists() {
     command -v "$command" > /dev/null 2>&1
 }
 
-# Check wether the current process has root privileges.
+# Check whether the current process has root privileges.
 is_root() {
     [[ "$EUID" -eq 0 ]]
 }
@@ -55,7 +55,7 @@ require_root() {
     return "$EXIT_SUCCESS"
 }
 
-# Check wether the current operating system is Linux.
+# Check whether the current operating system is Linux.
 is_linux() {
     [[ "$OSTYPE" == linux* ]]
 }
@@ -71,7 +71,7 @@ require_linux() {
     return "$EXIT_SUCCESS"
 }
 
-# Check wether the current Bash version is supported.
+# Check whether the current Bash version is supported.
 check_bash_version() {
     local major="${BASH_VERSINFO[0]}"
     local minor="${BASH_VERSINFO[1]}"
@@ -115,7 +115,7 @@ require_commands() {
     return "$EXIT_SUCCESS"
 }
 
-# Check wether standard input and output are terminals.
+# Check whether standard input and output are terminals.
 is_interactive() {
     [[ -t 0 && -t 1 ]]
 }

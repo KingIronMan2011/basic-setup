@@ -14,10 +14,10 @@ APP_ROOT="$(
 readonly APP_ROOT
 
 # Load core libraries.
-# spellcheck source=lib/constants.sh
+# shellcheck source=lib/constants.sh
 source "${APP_ROOT}/lib/constants.sh"
 
-# spellcheck source=lib/core.sh
+# shellcheck source=lib/core.sh
 source "${APP_ROOT}/lib/core.sh"
 
 # Display application usage.

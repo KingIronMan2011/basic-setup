@@ -12,17 +12,17 @@ get_version() {
     local version
 
     if [[ ! -r "$version_file" ]]; then
-        printf 'unknown/n'
+        printf 'unknown\n'
         return "$EXIT_FAILURE"
     fi
 
     if ! IFS= read -r version < "$version_file"; then
-        printf 'unknown/n'
+        printf 'unknown\n'
         return "$EXIT_FAILURE"
     fi
 
     if [[ -z "$version" ]]; then
-        printf 'unknown/n'
+        printf 'unknown\n'
         return "$EXIT_FAILURE"
     fi
 

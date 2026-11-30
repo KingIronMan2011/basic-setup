@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034
 
 # Prevent this library from being loaded multiple times
 if [[ "${BASIC_SETUP_CONSTANTS_LOADED:-false}" == "true" ]]; then

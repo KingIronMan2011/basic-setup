@@ -20,6 +20,15 @@ printf 'Running Bash syntax checks...\n'
 find . \
     -type d -name '.git' -prune -o \
     -type f -name '*.sh' -print0 |
+    while IFS= read -r -d '' file; do
+        bash -n "$file"
+    done
+
+printf 'Running ShellCheck...\n'
+
+find . \
+    -type d -name '.git' -prune -o \
+    -type f -name '*.sh' -print0 |
     sort -z |
     xargs -0 -r shellcheck
 

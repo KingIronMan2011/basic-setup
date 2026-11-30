@@ -9,7 +9,7 @@ PROJECT_ROOT="$(
 
 cd "$PROJECT_ROOT"
 
-if ! command -v shellcheck >/dev/null 2>&1; then
+if ! command -v shellcheck > /dev/null 2>&1; then
     printf 'Error: ShellCheck is not installed.\n' >&2
 
     exit 1

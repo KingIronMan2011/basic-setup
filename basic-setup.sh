@@ -22,7 +22,7 @@ source "${APP_ROOT}/lib/core.sh"
 
 # Display application usage.
 show_help() {
-    cat <<EOF
+    cat << EOF
 ${APP_NAME} - ${APP_DESCRIPTION}
 
 Usage:

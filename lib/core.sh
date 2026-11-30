@@ -9,14 +9,14 @@ readonly BASIC_SETUP_CORE_LOADED=true
 # Return the application version.
 get_version() {
     local version_file="${APP_ROOT}/VERSION"
-    local version
+    local version=""
 
     if [[ ! -r "$version_file" ]]; then
         printf 'unknown\n'
         return "$EXIT_FAILURE"
     fi
 
-    if ! IFS= read -r version < "$version_file"; then
+    if ! IFS= read -r version < "$version_file" && [[ -z "$version" ]]; then
         printf 'unknown\n'
         return "$EXIT_FAILURE"
     fi
@@ -35,7 +35,7 @@ command_exists() {
 
     [[ -n "$command" ]] || return 1
 
-    command -v "$command" >/dev/null 2>&1
+    command -v "$command" > /dev/null 2>&1
 }
 
 # Check wether the current process has root privileges.
@@ -76,12 +76,12 @@ check_bash_version() {
     local major="${BASH_VERSINFO[0]}"
     local minor="${BASH_VERSINFO[1]}"
 
-    if (( major > APP_MIN_BASH_MAJOR )); then
+    if ((major > APP_MIN_BASH_MAJOR)); then
         return "$EXIT_SUCCESS"
     fi
 
-    if (( major == APP_MIN_BASH_MAJOR &&
-        minor >= APP_MIN_BASH_MINOR )); then
+    if ((major == APP_MIN_BASH_MAJOR && \
+        minor >= APP_MIN_BASH_MINOR)); then
         return "$EXIT_SUCCESS"
     fi
 
@@ -105,7 +105,7 @@ require_commands() {
         fi
     done
 
-    if (( ${#missing[@]} > 0 )); then
+    if ((${#missing[@]} > 0)); then
         printf 'Error: missing dependencies:\n' >&2
         printf '  - %s\n' "${missing[@]}" >&2
 

@@ -110,3 +110,25 @@ setup() {
 
     [ "$APP_NAME" = "basic-setup" ]
 }
+
+@test "version file without trailing newline is supported" {
+    APP_ROOT="$BATS_TEST_TMPDIR"
+
+    printf '0.1.0-dev' > "${APP_ROOT}/VERSION"
+
+    run get_version
+
+    [ "$status" -eq 0 ]
+    [ "$output" = "0.1.0-dev" ]
+}
+
+@test "empty version file returns an error" {
+    APP_ROOT="$BATS_TEST_TMPDIR"
+
+    touch "${APP_ROOT}/VERSION"
+
+    run get_version
+
+    [ "$status" -eq 1 ]
+    [ "$output" = "unknown" ]
+}

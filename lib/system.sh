@@ -86,47 +86,45 @@ system_detect_package_manager() {
     printf 'unknown\n'
 }
 
-# Identify the running init process
+# Identify the running init process.
 system_detect_init() {
     local process_file="${1:-/proc/1/comm}"
     local process=""
 
     if [[ ! -r "$process_file" ]]; then
         printf 'unknown\n'
-        return "$EXIT_FAILURE"
+        return "$EXIT_SUCCESS"
     fi
 
-    if ! IFS= read -r process < "$process_file" &&
-        [[ -z "$process" ]]; then
-        printf 'unknown\n'
-        return "$EXIT_FAILURE"
+    if ! IFS= read -r process < "$process_file"; then
+        if [[ -z "$process" ]]; then
+            printf 'unknown\n'
+            return "$EXIT_SUCCESS"
+        fi
     fi
 
     case "$process" in
         systemd)
             printf 'systemd\n'
             ;;
-
-        openrc)
+        openrc-init | openrc)
             printf 'openrc\n'
             ;;
-
         runit)
             printf 'runit\n'
             ;;
-
         s6-svscan)
             printf 's6\n'
             ;;
-
         init)
             printf 'init (unspecified)\n'
             ;;
-
         *)
             printf 'unknown\n'
             ;;
     esac
+
+    return "$EXIT_SUCCESS"
 }
 
 # Populate system information.

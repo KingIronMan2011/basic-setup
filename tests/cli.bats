@@ -68,3 +68,26 @@ setup() {
 
     [ "$status" -eq 2 ]
 }
+
+@test "application displays system information" {
+    run bash "$APP" info
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Operating system"* ]]
+    [[ "$output" == *"Architecture"* ]]
+    [[ "$output" == *"Kernel"* ]]
+}
+
+@test "application supports debug logging" {
+    BASIC_SETUP_DEBUG=1 run bash "$APP" info
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"[DEBUG] Detecting system information."* ]]
+}
+
+@test "application rejects interactive menus without a terminal" {
+    run bash "$APP" menu
+
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"interactive terminal"* ]]
+}

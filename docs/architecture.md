@@ -70,6 +70,44 @@ The `tests/` directory contains automated Bats tests.
 
 Unit tests should avoid modifying the host system. Integration tests involving privileged operations must run in disposable environments.
 
+## Terminal User Interface
+
+The terminal user interface is implemented using native Bash and ANSI escape sequences without requiring external TUI libraries.
+
+The TUI library provides:
+
+- Terminal capability detection.
+- ANSI styling and color management.
+- Keyboard input normalization.
+- Single-selection and multi-selection menus.
+- Text input with default values.
+- Confirmation prompts.
+- Cancellation handling.
+
+Interactive operations require an appropriate terminal. Noninteractive commands must not depend on the terminal user interface.
+
+Color output can be disabled through the NO_COLOR environment variable.
+
+## System Detection
+
+System information is collected through standard Linux interfaces and utilities, including os-release, uname, and procfs.
+
+Distribution detection must remain separate from distribution-specific provisioning logic.
+
+System metadata must be treated as data rather than executable shell code.
+
+## Logging
+
+Application logging uses structured messages containing UTC timestamps and severity levels.
+
+Supported severity levels are DEBUG, INFO, SUCCESS, WARN, and ERROR.
+
+Log output is written to stderr to keep stdout available for function results and command output.
+
+Debug logging can be enabled through the BASIC_SETUP_DEBUG environment variable.
+
+Sensitive information must never be included in log messages.
+
 ## Engineering Principles
 
 ### Idempotency

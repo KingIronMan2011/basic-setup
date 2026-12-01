@@ -20,8 +20,7 @@ log_write() {
     local message="$*"
 
     case "$level" in
-        DEBUG | INFO | SUCCESS | WARN | ERROR)
-            ;;
+        DEBUG | INFO | SUCCESS | WARN | ERROR) ;;
         *)
             printf 'Invalid log level: %s\n' "$level" >&2
             return "$EXIT_INVALID_ARGUMENT"

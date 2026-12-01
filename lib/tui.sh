@@ -130,10 +130,10 @@ tui_move_index() {
 
     case "$direction" in
         up)
-            printf '%d\n' "$(((current + count -1) % count))"
+            printf '%d\n' "$(((current + count - 1) % count))"
             ;;
         down)
-            printf '%d\n' "(((current + 1) % count))"
+            printf '%d\n' "$(((current + 1) % count))"
             ;;
         home)
             printf '0\n'
@@ -180,8 +180,7 @@ tui_menu() {
     _menu_result=()
 
     case "$mode" in
-        single | multi)
-            ;;
+        single | multi) ;;
         *)
             return "$EXIT_INVALID_ARGUMENTS"
             ;;
@@ -285,44 +284,38 @@ tui_menu() {
 
 # Display a single-selection menu.
 tui_select() {
-    local output="$1"
-    local title="$2"
-    local header="$3"
+    [[ $# -ge 4 ]] || return "$EXIT_INVALID_ARGUMENTS"
 
-    shift 3
-
-    tui_menu "$output" single "$title" "$header" "$@"
+    tui_menu "$1" single "${@:2}"
 }
 
 # Display a multi-selection menu.
 tui_multiselect() {
-    local output="$1"
-    local title="$2"
-    local header="$3"
+    [[ $# -ge 4 ]] || return "$EXIT_INVALID_ARGUMENTS"
 
-    shift 3
-
-    tui_menu "$output" multi "$title" "$header" "$@"
+    tui_menu "$1" multi "${@:2}"
 }
 
 # Prompt for a text value with an optional default.
 tui_prompt() {
     local -n _prompt_result="$1"
-    local question="$2"
-    local default="${3:-}"
-    local response=""
 
-    if [[ -n "$default" ]]; then
-        printf '  %s [%s]: ' "$question" "$default"
+    local _prompt_question="$2"
+    local _prompt_default="${3:-}"
+    local _prompt_response=""
+
+    if [[ -n "$_prompt_default" ]]; then
+        printf '  %s [%s]: ' \
+            "$_prompt_question" "$_prompt_default"
     else
-        printf '  %s: ' "$question"
+        printf '  %s: ' "$_prompt_question"
     fi
 
-    if ! IFS= read -r response; then
+    if ! IFS= read -r _prompt_response; then
         return "$EXIT_OPERATION_CANCELED"
     fi
 
-    _prompt_result="${response:-$default}"
+    _prompt_result="${_prompt_response:-$_prompt_default}"
 
     return "$EXIT_SUCCESS"
 }
@@ -353,6 +346,11 @@ tui_confirm() {
             return "$EXIT_OPERATION_CANCELED"
         fi
 
+        # Use the configured default when Enter is pressed.
+        if [[ -z "$response" ]]; then
+            response="$default"
+        fi
+
         case "${response,,}" in
             y | yes)
                 return "$EXIT_SUCCESS"
@@ -369,11 +367,9 @@ tui_confirm() {
 
 # Pause until the user presses Enter.
 tui_pause() {
-    local response
-
     printf '\n  Press Enter to continue...'
 
-    IFS= read -r response ||
+    IFS= read -r ||
         return "$EXIT_OPERATION_CANCELED"
 
     return "$EXIT_SUCCESS"

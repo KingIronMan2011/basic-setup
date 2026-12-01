@@ -153,8 +153,8 @@ The following commands illustrate the intended command-line interface. They are 
 
 ## Development Roadmap
 
-- [ ] Phase 0 — Project foundation and development tooling
-- [ ] Phase 1 — Core engine and interactive terminal interface
+- [x] Phase 0 — Project foundation and development tooling
+- [x] Phase 1 — Core engine and interactive terminal interface
 - [ ] Phase 2 — System provisioning and package management
 - [ ] Phase 3 — SSH configuration and hardening
 - [ ] Phase 4 — Firewall and system security
